@@ -72,9 +72,6 @@ const SDS_TICK_INTERVAL: Duration = Duration::from_secs(1);
 const COMMIT_FINALIZE_TIMEOUT: Duration = Duration::from_secs(120);
 #[cfg(feature = "test-fast-commits")]
 const COMMIT_FINALIZE_TIMEOUT: Duration = Duration::from_millis(100);
-// A member that has nothing to send still acknowledges a message within this delay, so its
-// sender stops resending and later histories name the message to members that missed it.
-const SDS_ACK_SYNC_MAX_DELAY_MS: u64 = 5_000;
 
 /// Timing for GroupV3 conversations, set with [`crate::Core::set_group_v3_config`]. Every member
 /// of a group should use the same values.
@@ -110,7 +107,6 @@ fn create_sds_channel<S: ExternalServices>(
     let mut config = Config::new(cx.mls_identity.signer_key().to_string(), convo_id);
     config.repair = None;
     config.start = start;
-    config.ack_sync_max_delay_ms = Some(SDS_ACK_SYNC_MAX_DELAY_MS);
     Channel::new(config).map_err(ChatError::generic)
 }
 
